@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lantern Post — red envelopes on Gno.land</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#1a0f14;color:#ffe9d6;margin:0;padding:2rem 1rem}
+main{max-width:720px;margin:auto}
+h1{font-size:2.2rem} .card{background:#2a1620;border:1px solid #5a2b3a;border-radius:16px;padding:1.2rem;margin:1rem 0}
+input,button{font-size:1rem;padding:.6rem;border-radius:10px;border:1px solid #5a2b3a}
+input{width:100%;box-sizing:border-box;background:#1a0f14;color:#ffe9d6}
+button{background:#c0392b;color:#fff;cursor:pointer;margin-top:.6rem}
+code{word-break:break-all;color:#ffd166} a{color:#ffb703}
+</style></head><body><main>
+<h1>🏮 Lantern Post</h1>
+<p>Red envelopes on <b>Gno.land</b>: lock GNOT into a lantern, split it into
+equal or lucky-draw envelopes, share the pass-phrase, friends claim one each.
+Unclaimed GNOT returns to the sender at expiry. No fees, no admin.</p>
+<div class="card"><h2>1 · Hash your pass-phrase (locally)</h2>
+<input id="pw" placeholder="e.g. mochi moon">
+<button onclick="hashIt()">Compute HashAnswer</button>
+<p><code id="out"></code></p>
+<p>Normalization matches the realm: trim, lower-case, collapse spaces.
+The hash is computed in your browser; the phrase never leaves it.
+A short phrase can be brute-forced — party password, not a vault key.</p></div>
+<div class="card"><h2>2 · Light a lantern</h2>
+<pre><code>gnokey maketx call \
+  -pkgpath gno.land/r/g1wnt7866vwpzjnrjk00dnuglg8c9avqffrjh6ul/lanternpost \
+  -func CreateDrop -args "happy new year" -args &lt;hash&gt; \
+  -args 5 -args 1 -args 86400 -send 1000000ugnot \
+  -gas-fee 1000000ugnot -gas-wanted 20000000 -broadcast \
+  -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 mykey</code></pre></div>
+<div class="card"><h2>3 · Claim an envelope</h2>
+<pre><code>gnokey maketx call \
+  -pkgpath gno.land/r/g1wnt7866vwpzjnrjk00dnuglg8c9avqffrjh6ul/lanternpost \
+  -func Claim -args 1 -args "mochi moon" \
+  -gas-fee 1000000ugnot -gas-wanted 20000000 -broadcast \
+  -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 friendkey</code></pre>
+<p>Live board: <a href="https://onyx.testnets.gno.land/r/g1wnt7866vwpzjnrjk00dnuglg8c9avqffrjh6ul/lanternpost">onyx.testnets.gno.land/…/lanternpost</a></p></div>
+</main><script>
+async function hashIt(){
+  const norm=document.getElementById('pw').value.trim().toLowerCase().split(/\s+/).filter(Boolean).join(' ');
+  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(norm));
+  document.getElementById('out').textContent=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+</script></body></html>
